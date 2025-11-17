@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HBD — กระต่ายน้อยส่งคำอวยพร</title>
+  <style>
+    :root{
+      --bg:#FFF7FB;
+      --card:#FFFEFF;
+      --accent:#FFB6C1;
+      --accent-2:#FFD9E8;
+      --text:#4B2C3A;
+      --rabbit:#FFFFFF;
+      --shadow: 0 10px 25px rgba(75,44,58,0.08);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#FFF0F8);color:var(--text)}
+    .wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px}
+
+    header{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:18px}
+    h1{margin:0;font-size:clamp(20px,4vw,36px);letter-spacing:0.4px}
+    p.lead{margin:0;color:#7a5563}
+
+    .scene{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px;width:100%;max-width:980px}
+
+    /* Box */
+    .gift{
+      background:var(--card);
+      border-radius:18px;
+      padding:18px;
+      box-shadow:var(--shadow);
+      position:relative;
+      overflow:visible;
+      display:flex;flex-direction:column;align-items:center;gap:12px;min-height:220px;justify-content:flex-end
+    }
+    .gift .lid{
+      width:120px;height:60px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,var(--accent),var(--accent-2));position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .5s cubic-bezier(.2,.9,.3,1),box-shadow .2s
+    }
+    .gift.open .lid{transform:translateX(-50%) rotateX(75deg) translateY(-10px)}
+    .ribbon{position:absolute;left:50%;transform:translateX(-50%);top:38px;width:90px;height:8px;border-radius:6px;background:rgba(255,255,255,0.6)}
+
+    .rabbit-svg{width:86px;height:86px}
+
+    .note{width:100%;text-align:center;padding:10px;border-radius:12px;background:linear-gradient(180deg,#fff,#fff0);box-shadow:inset 0 2px 6px rgba(255,182,193,0.08);min-height:60px;display:flex;align-items:center;justify-content:center}
+    .note.hidden{opacity:0;transform:translateY(6px);pointer-events:none}
+    .message{padding:6px 10px}
+
+    .small{font-size:13px;color:#7b5664}
+
+    footer{margin-top:22px;color:#6d4b5a}
+
+    /* Decorations */
+    .confetti{position:absolute;inset:0;pointer-events:none}
+    .bubble{position:absolute;border-radius:50%;opacity:.14}
+
+    /* accessible focus */
+    .lid:focus{outline:3px solid rgba(255,182,193,0.5)}
+
+    /* responsive */
+    @media (max-width:520px){.gift{min-height:200px}.rabbit-svg{width:64px;height:64px}.lid{width:96px;height:50px}}
+    
+    /* Floating Rabbits */
+    .float-rabbit{
+      position:fixed;
+      width:60px;height:60px;
+      opacity:0.35;
+      animation: floatUp linear infinite;
+      z-index:0;
+    }
+    @keyframes floatUp{
+      0%{transform:translateY(100vh) scale(1) rotate(0deg)}
+      50%{transform:translateY(50vh) scale(1.2) rotate(10deg)}
+      100%{transform:translateY(-20vh) scale(1) rotate(0deg)}
+    }
+    .floating-bunny.clicked { transform: scale(1.3) rotate(20deg); transition: 0.3s; }
+    
+    /* Hopping Rabbits */
+    .hop-rabbit{
+      position:fixed;
+      font-size:32px;
+      animation:hop 3s ease-in-out infinite;
+      z-index:0;opacity:0.4;
+    }
+    @keyframes hop{
+      0%,100%{transform:translateY(0) rotate(0deg)}
+      25%{transform:translateY(-30px) rotate(-5deg)}
+      50%{transform:translateY(0) rotate(0deg)}
+      75%{transform:translateY(-30px) rotate(5deg)}
+    }
+    
+    /* Bunny Clouds */
+    .cloud-bunny{
+      position:fixed;
+      font-size:clamp(40px,8vw,80px);
+      opacity:0.15;
+      animation:drift 40s linear infinite;
+      z-index:0;
+    }
+    @keyframes drift{
+      0%{transform:translateX(-100px)}
+      100%{transform:translateX(calc(100vw + 100px))}
+    }
+    
+    /* Paw Prints */
+    .paw{
+      position:fixed;
+      width:24px;height:24px;
+      opacity:0.08;
+      background:radial-gradient(circle at 50% 50%,var(--accent),transparent);
+      border-radius:50% 50% 50% 0;
+      z-index:0;
+    }
+    
+    /* Wiggle ears on hover */
+    .rabbit-svg:hover g ellipse:nth-child(2),
+    .rabbit-svg:hover g ellipse:nth-child(3){
+      animation:wiggleEars 0.5s ease-in-out 2;
+    }
+    @keyframes wiggleEars{
+      0%,100%{transform:rotate(0deg)}
+      25%{transform:rotate(-8deg)}
+      75%{transform:rotate(8deg)}
+    }
+    
+    /* Carrot decorations */
+    .carrot{
+      position:fixed;
+      font-size:28px;
+      opacity:0.25;
+      animation:spin 8s linear infinite;
+      z-index:0;
+    }
+    @keyframes spin{
+      0%{transform:rotate(0deg) translateY(0)}
+      50%{transform:rotate(180deg) translateY(-10px)}
+      100%{transform:rotate(360deg) translateY(0)}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>สุขสันต์วันเกิด 🎂 — ให้กับคนที่น่ารักที่สุดโลกกกกกกกก</h1>
+
+    </header>
+
+    <main class="scene" id="scene" aria-live="polite">
+      <!-- Three sample gifts; user can add more by duplicating the block -->
+
+      <article class="gift" data-msg="สุขสันต์วันเกิดนะคะขอให้ปีและปีหน้าเป็นปีที่ดีของพี่นะคะ">
+        <div class="lid" tabindex="0" role="button" aria-pressed="false" aria-label="เปิดกล่อง 1">
+          <div class="ribbon" aria-hidden="true"></div>
+        </div>
+        <svg class="rabbit-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <!-- cute rabbit face SVG -->
+          <defs>
+            <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="#FFF"/>
+              <stop offset="1" stop-color="#FFEAF2"/>
+            </linearGradient>
+          </defs>
+          <g transform="translate(10,6)">
+            <ellipse cx="36" cy="44" rx="30" ry="28" fill="url(#g1)" stroke="#FFECF3" stroke-width="1"/>
+            <ellipse cx="12" cy="12" rx="8" ry="14" fill="#FFF"/>
+            <ellipse cx="60" cy="12" rx="8" ry="14" fill="#FFF"/>
+            <circle cx="28" cy="40" r="3" fill="#4B2C3A"/>
+            <circle cx="44" cy="40" r="3" fill="#4B2C3A"/>
+            <path d="M30 48 q6 6 12 0" stroke="#4B2C3A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <circle cx="26" cy="46" r="2" fill="#FFCCDD"/>
+            <circle cx="46" cy="46" r="2" fill="#FFCCDD"/>
+          </g>
+        </svg>
+
+        <div class="note hidden"><div class="message">สุขสันต์วันเกิดนะคะขอให้ปีและปีหน้าเป็นปีที่ดีของพี่นะคะ</div></div>
+        <div class="small">คลิกที่ฝากล่องเพื่อเปิด</div>
+      </article>
+
+      <article class="gift" data-msg="ปีนี้ขอให้พี่ได้เจอแต่เรื่องที่ดี ๆ มีรอยยิ้มทุกวัน และได้กินขนมเยอะ ๆ เลยคั้บ 🍪">
+        <div class="lid" tabindex="0" role="button" aria-pressed="false" aria-label="เปิดกล่อง 2">
+          <div class="ribbon" aria-hidden="true"></div>
+        </div>
+        <svg class="rabbit-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <g transform="translate(10,6)">
+            <ellipse cx="36" cy="44" rx="30" ry="28" fill="#FFF" stroke="#FFDDEE" stroke-width="1"/>
+            <ellipse cx="12" cy="12" rx="8" ry="14" fill="#FFF"/>
+            <ellipse cx="60" cy="12" rx="8" ry="14" fill="#FFF"/>
+            <circle cx="28" cy="40" r="3" fill="#4B2C3A"/>
+            <circle cx="44" cy="40" r="3" fill="#4B2C3A"/>
+            <path d="M30 48 q6 6 12 0" stroke="#4B2C3A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <circle cx="26" cy="46" r="2" fill="#FFCCDD"/>
+            <circle cx="46" cy="46" r="2" fill="#FFCCDD"/>
+          </g>
+        </svg>
+
+        <div class="note hidden"><div class="message">ปีนี้ขอให้เธอได้พบกับเรื่องดี ๆ มีรอยยิ้มทุกวัน และขนมเยอะ ๆ 🍪</div></div>
+        <div class="small">คลิกที่ฝากล่องเพื่อเปิด</div>
+      </article>
+
+      <article class="gift" data-msg="ขอให้พี่แข็งแรงนะคะปีนี้ก็โตขึ้นอีกปีแล้วหวังว่าปีหน้าพี่จะยังอยู่กับผมนะคั้บขอบคุณครับ 🐰">
+        <div class="lid" tabindex="0" role="button" aria-pressed="false" aria-label="เปิดกล่อง 3">
+          <div class="ribbon" aria-hidden="true"></div>
+        </div>
+        <svg class="rabbit-svg" viewBox="0 0 100 100" aria-hidden="true">
+          <g transform="translate(10,6)">
+            <ellipse cx="36" cy="44" rx="30" ry="28" fill="#FFF" stroke="#FFEAF3" stroke-width="1"/>
+            <ellipse cx="12" cy="12" rx="8" ry="14" fill="#FFF"/>
+            <ellipse cx="60" cy="12" rx="8" ry="14" fill="#FFF"/>
+            <circle cx="28" cy="40" r="3" fill="#4B2C3A"/>
+            <circle cx="44" cy="40" r="3" fill="#4B2C3A"/>
+            <path d="M30 48 q6 6 12 0" stroke="#4B2C3A" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <circle cx="26" cy="46" r="2" fill="#FFCCDD"/>
+            <circle cx="46" cy="46" r="2" fill="#FFCCDD"/>
+          </g>
+        </svg>
+
+        <div class="note hidden"><div class="message">ขอให้สุขภาพแข็งแรง เจอคนที่ดี และมีเวลาเล่นกับกระต่ายน้อยบ่อย ๆ 🐰</div></div>
+        <div class="small">คลิกที่ฝากล่องเพื่อเปิด</div>
+      </article>
+
+    </main>
+
+  
+  </div>
+
+  <script>
+    // Interactive behavior: toggle open/close and reveal message
+    document.querySelectorAll('.gift').forEach((gift, idx) => {
+      const lid = gift.querySelector('.lid');
+      const note = gift.querySelector('.note');
+      const msg = gift.dataset.msg || 'สุขสันต์วันเกิด!';
+      // set message text (in case user edits dataset)
+      note.querySelector('.message').textContent = msg;
+
+      function openBox(){
+        const isOpen = gift.classList.toggle('open');
+        lid.setAttribute('aria-pressed', String(isOpen));
+        if(isOpen){
+          note.classList.remove('hidden');
+          // small bounce
+          note.animate([{transform:'translateY(6px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'});
+        } else {
+          note.classList.add('hidden');
+        }
+      }
+
+      lid.addEventListener('click', openBox);
+      lid.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openBox(); } });
+    });
+
+    // optional: clicking outside closes all
+    document.addEventListener('click', (e)=>{
+      if(!e.target.closest('.gift')){
+        document.querySelectorAll('.gift.open').forEach(g=>{ g.classList.remove('open'); g.querySelector('.note').classList.add('hidden'); g.querySelector('.lid').setAttribute('aria-pressed','false'); });
+      }
+    });
+
+    // little floating bubbles for decoration
+    (function makeBubbles(){
+      const root = document.body;
+      for(let i=0;i<12;i++){
+        const b = document.createElement('div');
+        b.className='bubble';
+        const size = 8+Math.random()*36;
+        b.style.width = b.style.height = size + 'px';
+        b.style.left = Math.random()*100 + '%';
+        b.style.top = Math.random()*100 + '%';
+        b.style.background = 'radial-gradient(circle at 30% 30%, rgba(255,182,193,0.6), rgba(255,240,250,0.05))';
+        b.style.transform = 'translate(-50%,-50%)';
+        b.style.opacity = 0.08 + Math.random()*0.12;
+        b.style.zIndex = 0;
+        document.querySelector('.wrap').appendChild(b);
+      }
+    })();
+    
+    // hopping rabbits
+    (function hoppingRabbits(){
+      for(let i=0;i<6;i++){
+        const h=document.createElement('div');
+        h.className='hop-rabbit';
+        h.textContent='🐰';
+        h.style.left=Math.random()*90+'%';
+        h.style.bottom=(Math.random()*30)+'%';
+        h.style.animationDelay=(Math.random()*3)+'s';
+        document.body.appendChild(h);
+      }
+    })();
+    
+    // cloud bunnies
+    (function cloudBunnies(){
+      for(let i=0;i<4;i++){
+        const c=document.createElement('div');
+        c.className='cloud-bunny';
+        c.textContent='🐰';
+        c.style.top=(10+Math.random()*40)+'%';
+        c.style.animationDelay=(Math.random()*-20)+'s';
+        c.style.animationDuration=(30+Math.random()*20)+'s';
+        document.body.appendChild(c);
+      }
+    })();
+    
+    // paw prints
+    (function pawPrints(){
+      for(let i=0;i<20;i++){
+        const p=document.createElement('div');
+        p.className='paw';
+        p.style.left=Math.random()*100+'%';
+        p.style.top=Math.random()*100+'%';
+        p.style.transform=`rotate(${Math.random()*360}deg)`;
+        document.body.appendChild(p);
+      }
+    })();
+    
+    // carrots
+    (function carrots(){
+      for(let i=0;i<5;i++){
+        const c=document.createElement('div');
+        c.className='carrot';
+        c.textContent='🥕';
+        c.style.left=Math.random()*100+'%';
+        c.style.top=Math.random()*100+'%';
+        c.style.animationDelay=(Math.random()*8)+'s';
+        document.body.appendChild(c);
+      }
+    })();
+      // floating rabbits
+    (function floatingRabbits(){
+      const svg = `<?xml version='1.0' ?><svg viewBox='0 0 100 100'><g transform='translate(10,6)'><ellipse cx='36' cy='44' rx='30' ry='28' fill='#FFF' stroke='#FFD9E8' stroke-width='1'/><ellipse cx='12' cy='12' rx='8' ry='14' fill='#FFF'/><ellipse cx='60' cy='12' rx='8' ry='14' fill='#FFF'/><circle cx='28' cy='40' r='3' fill='#4B2C3A'/><circle cx='44' cy='40' r='3' fill='#4B2C3A'/><path d='M30 48 q6 6 12 0' stroke='#4B2C3A' stroke-width='1.6' fill='none' stroke-linecap='round'/><circle cx='26' cy='46' r='2' fill='#FFCCDD'/><circle cx='46' cy='46' r='2' fill='#FFCCDD'/></g></svg>`;
+      for(let i=0;i<12;i++){
+        const r=document.createElement('div');
+        r.className='float-rabbit';
+        r.style.left=Math.random()*100+'%';
+        r.style.animationDuration=(15+Math.random()*15)+'s';
+        r.style.animationDelay=(Math.random()*-10)+'s';
+        r.innerHTML=svg;
+        document.body.appendChild(r);
+      }
+    })();
+  </script>
+<script>
+// เพิ่มจำนวนกระต่ายอีโมจิ
+const extraBunnies = 20;
+for (let i = 0; i < extraBunnies; i++) {
+  const bunny = document.createElement('div');
+  bunny.className = 'floating-bunny';
+  bunny.textContent = '🐰';
+  bunny.style.left = Math.random() * 100 + 'vw';
+  bunny.style.fontSize = (20 + Math.random() * 30) + 'px';
+  bunny.style.position = 'fixed';
+  bunny.style.opacity = 0.3 + Math.random() * 0.2;
+  bunny.style.animation = `floatUp ${5 + Math.random() * 5}s linear infinite`;
+  bunny.style.animationDelay = (Math.random() * -8) + 's';
+  bunny.style.zIndex = 0;
+
+  // คลิกแล้วเด้ง
+  bunny.addEventListener('click', () => {
+    bunny.classList.add('clicked');
+    setTimeout(() => bunny.classList.remove('clicked'), 500);
+  });
+
+  document.body.appendChild(bunny);
+}
+</script>
+</body>
+</html>
